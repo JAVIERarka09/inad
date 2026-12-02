@@ -5,14 +5,21 @@ import { usePathname } from "next/navigation";
 import { InadLogo } from "./InadLogo";
 
 export function IntroVideoSplash() {
-  const pathname = usePathname();
+  const pathname = usePathname() || "";
   const isAdminRoute = pathname.startsWith("/admin");
 
-  const [visible, setVisible] = useState(!isAdminRoute);
+  const [visible, setVisible] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  // Pastikan state diatur setelah component mount di client side
+  useEffect(() => {
+    if (!isAdminRoute) {
+      setVisible(true);
+    }
+  }, [isAdminRoute]);
 
   const dismiss = () => {
     if (fadingOut) return;
@@ -30,13 +37,11 @@ export function IntroVideoSplash() {
       el.defaultMuted = true;
       el.muted = true;
       el.play().catch(() => {
-        // If autoplay with current state fails, ensure muted and retry
         el.muted = true;
         el.play().catch(() => { });
       });
     }
 
-    // Safety timeout in case video stalls before firing onEnded
     const fallbackTimer = setTimeout(
       () => {
         dismiss();
@@ -45,7 +50,6 @@ export function IntroVideoSplash() {
     );
 
     return () => clearTimeout(fallbackTimer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, videoFailed, isAdminRoute]);
 
   const toggleSound = () => {
@@ -61,8 +65,9 @@ export function IntroVideoSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-500 ${fadingOut ? "pointer-events-none opacity-0" : "opacity-100"
-        }`}
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-white transition-opacity duration-500 ${
+        fadingOut ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
       aria-label="Intro Video Logo INAD RENT CAR"
     >
       {!videoFailed ? (

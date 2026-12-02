@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -22,7 +23,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-[#0F2647]">
         <AuthProvider>
-          <IntroVideoSplash />
+          <Suspense fallback={null}>
+            <IntroVideoSplash />
+          </Suspense>
           {children}
           <FloatingWhatsApp />
         </AuthProvider>
