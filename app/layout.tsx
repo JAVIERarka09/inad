@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthContext";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { IntroVideoSplash } from "@/components/IntroVideoSplash";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -11,7 +12,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "INAD RENT CAR — Sewa  Terpercaya untuk Perjalanan Anda",
+  title: "INAD RENT CAR — Sewa Mobil Terpercaya untuk Perjalanan Anda",
   description:
     "Layanan sewa mobil profesional, aman, nyaman, dan harga terbaik untuk kebutuhan perjalanan bisnis, wisata, maupun keluarga. Booking cepat via WhatsApp 24/7.",
 };
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="id" className={`${jakarta.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-white text-[#0F2647]">
         <AuthProvider>
+          <IntroVideoSplash />
           {children}
           <FloatingWhatsApp />
         </AuthProvider>

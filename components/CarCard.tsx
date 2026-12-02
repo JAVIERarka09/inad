@@ -1,11 +1,11 @@
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { Car, formatRupiah } from "@/lib/cars";
+import { formatRupiah } from "@/lib/cars";
+import { LiveCar } from "@/lib/useLiveFleet";
 import { ArrowRightIcon, SeatIcon } from "./Icons";
 
 interface CarCardProps {
-  car: Car;
+  car: LiveCar;
 }
 
 export function CarCard({ car }: CarCardProps) {
@@ -19,11 +19,22 @@ export function CarCard({ car }: CarCardProps) {
           <span className="absolute right-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-[#1456A8] shadow-xs">
             {car.category}
           </span>
-          <Image
+          {car.fleetStatus && (
+            <span
+              className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold shadow-xs ${
+                car.fleetStatus === "Ready"
+                  ? "bg-emerald-100 text-emerald-700"
+                  : car.fleetStatus === "Disewa"
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-slate-200 text-slate-700"
+              }`}
+            >
+              {car.fleetStatus === "Ready" ? "Tersedia" : car.fleetStatus}
+            </span>
+          )}
+          <img
             src={car.image}
             alt={car.name}
-            width={320}
-            height={190}
             className="mx-auto h-36 w-full object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
           />
         </Link>

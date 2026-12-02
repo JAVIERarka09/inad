@@ -1,15 +1,16 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CARS, RentalPackage, formatRupiah } from "@/lib/cars";
+import { RentalPackage, formatRupiah } from "@/lib/cars";
+import { useLiveFleet } from "@/lib/useLiveFleet";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CheckCircleIcon, ShieldCheckIcon } from "@/components/Icons";
 
 function HargaContent() {
+  const cars = useLiveFleet();
   const searchParams = useSearchParams();
   const paketQuery = searchParams.get("paket");
   const [selectedPaket, setSelectedPaket] = useState<RentalPackage>("harian");
@@ -59,7 +60,7 @@ function HargaContent() {
 
       {/* Pricing Cards */}
       <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {CARS.map((car) => {
+        {cars.map((car) => {
           const price =
             selectedPaket === "harian"
               ? car.priceDaily
@@ -90,11 +91,9 @@ function HargaContent() {
 
                 <Link href={`/armada/${car.slug}`} className="mt-4 block">
                   <div className="rounded-xl bg-[#F6FAFF] p-4">
-                    <Image
+                    <img
                       src={car.image}
                       alt={car.name}
-                      width={320}
-                      height={190}
                       className="mx-auto h-32 w-full object-contain mix-blend-multiply"
                     />
                   </div>

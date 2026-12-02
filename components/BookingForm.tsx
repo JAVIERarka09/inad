@@ -2,7 +2,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  CARS,
   Car,
   RentalPackage,
   ServiceMode,
@@ -11,6 +10,7 @@ import {
   formatRupiah,
 } from "@/lib/cars";
 import { addCustomerBooking } from "@/lib/adminStore";
+import { useLiveFleet } from "@/lib/useLiveFleet";
 import { useAuth } from "./AuthContext";
 import {
   CalendarIcon,
@@ -43,11 +43,12 @@ export function BookingForm({
   lockCar = false,
 }: BookingFormProps) {
   const { user } = useAuth();
+  const liveCars = useLiveFleet();
 
   const [carSlug, setCarSlug] = useState<string>(
-    initialCarSlug && CARS.some((c) => c.slug === initialCarSlug)
+    initialCarSlug && liveCars.some((c) => c.slug === initialCarSlug)
       ? initialCarSlug
-      : CARS[0].slug
+      : liveCars[0]?.slug || "toyota-hiace"
   );
   const [paket, setPaket] = useState<RentalPackage>(initialPaket);
   const [serviceMode, setServiceMode] = useState<ServiceMode>(initialServiceMode);
@@ -71,16 +72,18 @@ export function BookingForm({
     }
   }, [user]);
 
-  // Sync prop changes
+  // Sync prop changes and live fleet updates
   useEffect(() => {
-    if (initialCarSlug && CARS.some((c) => c.slug === initialCarSlug)) {
+    if (initialCarSlug && liveCars.some((c) => c.slug === initialCarSlug)) {
       setCarSlug(initialCarSlug);
+    } else if (liveCars.length > 0 && !liveCars.some((c) => c.slug === carSlug)) {
+      setCarSlug(liveCars[0].slug);
     }
-  }, [initialCarSlug]);
+  }, [initialCarSlug, liveCars, carSlug]);
 
   const selectedCar: Car = useMemo(
-    () => CARS.find((c) => c.slug === carSlug) || CARS[0],
-    [carSlug]
+    () => liveCars.find((c) => c.slug === carSlug) || liveCars[0],
+    [liveCars, carSlug]
   );
 
   // Ensure service mode is valid when car doesn't support lepas kunci
@@ -200,7 +203,7 @@ export function BookingForm({
               onChange={(e) => setCarSlug(e.target.value)}
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-[#0F2647] outline-none transition focus:border-[#1456A8] focus:ring-2 focus:ring-[#1456A8]/20"
             >
-              {CARS.map((c) => (
+              {liveCars.map((c) => (
                 <option key={c.slug} value={c.slug}>
                   {c.name} ({c.seats} Penumpang • {c.transmission}) —{" "}
                   {formatRupiah(c.priceDaily)}/hari

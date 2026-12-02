@@ -1,4 +1,4 @@
-import { CARS, RentalPackage, ServiceMode } from "./cars";
+import { CARS, Car, RentalPackage, ServiceMode } from "./cars";
 
 export type OrderStatus = "Selesai" | "Berlangsung" | "Menunggu" | "Dibatalkan";
 export type FleetStatus = "Ready" | "Disewa" | "Perawatan";
@@ -37,6 +37,7 @@ export interface AdminFleetItem {
   status: FleetStatus;
   plateNumber: string;
   image: string;
+  featured?: boolean;
 }
 
 export interface AdminCustomer {
@@ -214,6 +215,7 @@ export const INITIAL_FLEET: AdminFleetItem[] = CARS.map((car) => {
     status: unitInfo.status,
     plateNumber: unitInfo.plate,
     image: car.image,
+    featured: car.featured,
   };
 });
 
@@ -321,6 +323,11 @@ export function adminLogin(
         ADMIN_AUTH_KEY,
         JSON.stringify({ username: "INAD", loggedInAt: new Date().toISOString() })
       );
+      try {
+        sessionStorage.setItem("inad_admin_auth", "true");
+      } catch {
+        // Ignore sessionStorage errors
+      }
     }
     return { ok: true };
   }
@@ -332,6 +339,13 @@ export function adminLogin(
 
 export function isAdminLoggedIn(): boolean {
   if (!canUseStorage()) return false;
+  try {
+    if (sessionStorage.getItem("inad_admin_auth") === "true") {
+      return true;
+    }
+  } catch {
+    // Ignore
+  }
   try {
     const raw = localStorage.getItem(ADMIN_AUTH_KEY);
     if (!raw) return false;
@@ -345,6 +359,11 @@ export function isAdminLoggedIn(): boolean {
 export function adminLogout(): void {
   if (!canUseStorage()) return;
   localStorage.removeItem(ADMIN_AUTH_KEY);
+  try {
+    sessionStorage.removeItem("inad_admin_auth");
+  } catch {
+    // Ignore
+  }
 }
 
 /* ---------- ORDERS ---------- */
@@ -471,6 +490,71 @@ export function getAdminFleet(): AdminFleetItem[] {
 export function saveAdminFleet(items: AdminFleetItem[]): void {
   if (!canUseStorage()) return;
   localStorage.setItem(FLEET_KEY, JSON.stringify(items));
+  window.dispatchEvent(new Event("inad_fleet_updated"));
+}
+
+const VALID_CATEGORIES = new Set<Car["category"]>([
+  "Rombongan",
+  "MPV Keluarga",
+  "Luxury",
+  "SUV",
+  "City Car",
+]);
+
+/**
+ * Converts AdminFleetItem records from localStorage into full Car records
+ * for the public homepage, /armada, /harga, /pesan, and /armada/[slug].
+ */
+export function getLiveCustomerCars(): Array<Car & { fleetStatus: FleetStatus; availableUnits: number }> {
+  const fleet = getAdminFleet();
+  return fleet.map((item) => {
+    const base = CARS.find((c) => c.slug === item.slug);
+    const category: Car["category"] = VALID_CATEGORIES.has(
+      item.category as Car["category"]
+    )
+      ? (item.category as Car["category"])
+      : "MPV Keluarga";
+
+    return {
+      slug: item.slug,
+      name: item.name,
+      category,
+      featured: item.featured ?? base?.featured ?? true,
+      seats: item.seats,
+      transmission: item.transmission,
+      shortSpec: `Kapasitas ${item.seats} Penumpang • ${item.transmission}`,
+      fuel: base?.fuel ?? "Bensin / Diesel",
+      engine: base?.engine ?? "Unit Terawat Resmi",
+      luggage: base?.luggage ?? "3–4 Koper",
+      year: base?.year ?? "2024",
+      color: base?.color ?? "Sesuai Unit",
+      priceDaily: item.priceDaily,
+      priceWeekly: item.priceWeekly,
+      priceMonthly: item.priceMonthly,
+      driverFeePerDay: base?.driverFeePerDay ?? 150000,
+      selfDriveAvailable: base?.selfDriveAvailable ?? true,
+      image: item.image,
+      tagline:
+        base?.tagline ??
+        `${item.name} siap menemani perjalanan nyaman Anda bersama INAD RENT CAR`,
+      description:
+        base?.description ??
+        `${item.name} (${item.plateNumber}) hadir dalam kondisi prima, bersih, dan terawat rutin untuk perjalanan keluarga, dinas, maupun wisata.`,
+      features: base?.features ?? [
+        `Kapasitas nyaman ${item.seats} penumpang`,
+        `Transmisi ${item.transmission} halus & responsif`,
+        "AC dingin merata seluruh kabin",
+        "Audio & konektivitas multimedia",
+      ],
+      includes: base?.includes ?? [
+        "Asuransi kendaraan lengkap",
+        "Unit bersih, wangi, dan servis berkala",
+        "Dukungan CS WhatsApp 24/7",
+      ],
+      fleetStatus: item.status,
+      availableUnits: item.availableUnits,
+    };
+  });
 }
 
 export function toggleFleetStatus(slug: string): AdminFleetItem[] {
@@ -498,6 +582,13 @@ export function upsertFleetItem(item: AdminFleetItem): AdminFleetItem[] {
   const next = exists
     ? fleet.map((f) => (f.slug === item.slug ? item : f))
     : [item, ...fleet];
+  saveAdminFleet(next);
+  return next;
+}
+
+export function deleteFleetItem(slug: string): AdminFleetItem[] {
+  const fleet = getAdminFleet();
+  const next = fleet.filter((f) => f.slug !== slug);
   saveAdminFleet(next);
   return next;
 }

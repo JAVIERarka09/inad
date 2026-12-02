@@ -89,7 +89,7 @@ export default function KontakPage() {
                     Email Resmi
                   </h2>
                   <p className="mt-0.5 text-base font-bold text-[#1456A8]">
-                    {COMPANY_EMAIL}
+                    danipagsidan86@gmail.com
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
                     Untuk penawaran sewa korporat &amp; kerja sama

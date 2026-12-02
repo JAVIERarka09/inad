@@ -1,10 +1,10 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CARS, TESTIMONIALS, buildWhatsAppDirectUrl } from "@/lib/cars";
+import { TESTIMONIALS, buildWhatsAppDirectUrl } from "@/lib/cars";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { CarCard } from "@/components/CarCard";
+import { HomeFleetSection } from "@/components/HomeFleetSection";
 import {
   ArrowRightIcon,
   CheckCircleIcon,
@@ -17,8 +17,6 @@ import {
 } from "@/components/Icons";
 
 export default function HomePage() {
-  const featuredCars = CARS.filter((c) => c.featured);
-
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Navbar />
@@ -96,33 +94,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ARMADA KAMI */}
-        <section id="armada" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-18">
-          <div className="text-center">
-            <h2 className="text-2xl font-extrabold text-[#0F2647] sm:text-3xl">
-              Armada Kami
-            </h2>
-            <p className="mt-2 text-sm text-slate-600 sm:text-base">
-              Pilih mobil terbaik sesuai kebutuhan Anda dengan harga sewa per hari
-            </p>
-          </div>
-
-          <div className="mt-9 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {featuredCars.map((car) => (
-              <CarCard key={car.slug} car={car} />
-            ))}
-          </div>
-
-          <div className="mt-9 text-center">
-            <Link
-              href="/armada"
-              className="inline-flex items-center gap-2 rounded-lg border border-[#1456A8] bg-white px-6 py-2.5 text-sm font-bold text-[#1456A8] transition hover:bg-[#EAF3FB]"
-            >
-              <span>Lihat Semua Armada ({CARS.length} Pilihan Mobil)</span>
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-          </div>
-        </section>
+        {/* ARMADA KAMI (Synced live with Admin Fleet) */}
+        <HomeFleetSection />
 
         {/* MENGAPA MEMILIH INAD RENT CAR / KENAPA PILIH KAMI */}
         <section className="bg-gradient-to-b from-[#F4F8FD] to-white py-14 lg:py-18">

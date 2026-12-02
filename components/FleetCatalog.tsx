@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { CARS, Car } from "@/lib/cars";
+import { Car } from "@/lib/cars";
+import { useLiveFleet } from "@/lib/useLiveFleet";
 import { CarCard } from "./CarCard";
 
 const CATEGORIES: Array<"Semua" | Car["category"]> = [
@@ -14,12 +15,13 @@ const CATEGORIES: Array<"Semua" | Car["category"]> = [
 ];
 
 export function FleetCatalog() {
+  const cars = useLiveFleet();
   const [selectedCategory, setSelectedCategory] = useState<"Semua" | Car["category"]>("Semua");
   const [selectedTransmission, setSelectedTransmission] = useState<"Semua" | "Automatic" | "Manual">("Semua");
   const [query, setQuery] = useState("");
 
   const filteredCars = useMemo(() => {
-    return CARS.filter((car) => {
+    return cars.filter((car) => {
       const matchCat =
         selectedCategory === "Semua" || car.category === selectedCategory;
       const matchTrans =
@@ -33,7 +35,7 @@ export function FleetCatalog() {
         car.tagline.toLowerCase().includes(q);
       return matchCat && matchTrans && matchQuery;
     });
-  }, [selectedCategory, selectedTransmission, query]);
+  }, [cars, selectedCategory, selectedTransmission, query]);
 
   return (
     <div>
