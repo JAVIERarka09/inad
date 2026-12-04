@@ -55,13 +55,22 @@ export function BookingForm({
   const [nama, setNama] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
-  const [startDate, setStartDate] = useState(getTodayIsoDate);
+  // Today's date is read in the browser (not during prerender) so it is
+  // always current for the visitor.
+  const [today, setToday] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [pickupTime, setPickupTime] = useState("08:00");
   const [duration, setDuration] = useState<number>(1);
   const [pickupLocation, setPickupLocation] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submittedWaUrl, setSubmittedWaUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const now = getTodayIsoDate();
+    setToday(now);
+    setStartDate((prev) => prev || now);
+  }, []);
 
   // Sync user profile when logged in
   useEffect(() => {
@@ -356,7 +365,7 @@ export function BookingForm({
                 id="startDate"
                 type="date"
                 required
-                min={getTodayIsoDate()}
+                min={today || undefined}
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 text-sm text-[#0F2647] outline-none transition focus:border-[#1456A8] focus:ring-2 focus:ring-[#1456A8]/20"
